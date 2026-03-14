@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rinovaa - User Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .hidden { display: none; }
+        .active-nav { color: #2563eb; font-weight: bold; }
+        .method-card { border: 2px solid #f3f4f6; transition: 0.3s; cursor: pointer; border-radius: 12px; padding: 10px; text-align: center; }
+        .method-card.selected { border-color: #2563eb; background-color: #eff6ff; }
+        .method-card img { height: 35px; margin: 0 auto; margin-bottom: 5px; object-fit: contain; }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans pb-24">
+
+    <nav class="bg-blue-600 p-4 text-white shadow-lg sticky top-0 z-50">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-2xl font-bold italic cursor-pointer" onclick="showPage('homePage')" id="userNameNav">RIYAD AHMED</h1>
+            <div class="space-x-4">
+                <span class="bg-blue-800 px-3 py-1 rounded-full text-sm">ID: <span id="userIdDisplay">584920</span></span>
+                <i class="fas fa-user-circle text-2xl cursor-pointer"></i>
+            </div>
+        </div>
+    </nav>
+
+    <div id="homePage" class="container mx-auto p-4 md:p-8 page-section">
+        <div class="bg-white rounded-xl shadow-md p-6 mb-8 flex justify-between items-center border-l-8 border-green-500">
+            <div>
+                <p class="text-gray-500 text-sm uppercase tracking-wider">Current Balance</p>
+                <h2 class="text-3xl font-bold text-gray-800">$ <span id="mainBalanceDisplay">0.00</span></h2>
+            </div>
+            <button onclick="showPage('withdrawPage')" class="bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-6 rounded-lg transition shadow-lg">
+                Withdraw
+            </button>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+            <div class="bg-white p-4 rounded-lg shadow text-center">
+                <p class="text-gray-500 text-xs">Ads Watched</p>
+                <p class="text-xl font-bold text-blue-600"><span id="totalAdsCount">0</span>/20</p>
+            </div>
+            <div class="bg-white p-4 rounded-lg shadow text-center">
+                <p class="text-gray-500 text-xs">Total Referrals</p>
+                <p class="text-xl font-bold text-blue-600" id="referCountDisplay">0</p>
+            </div>
+            <div class="bg-white p-4 rounded-lg shadow text-center text-blue-600 cursor-pointer" onclick="showPage('allAdsPage')">
+                <i class="fas fa-play-circle mb-1 text-2xl"></i>
+                <p class="text-[10px] uppercase font-bold text-gray-500">View All Ads</p>
+            </div>
+            <div class="bg-white p-4 rounded-lg shadow text-center text-blue-600 cursor-pointer" onclick="showPage('referPage')">
+                <i class="fas fa-users mb-1 text-2xl"></i>
+                <p class="text-[10px] uppercase font-bold text-gray-500">Refer Now</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="allAdsPage" class="container mx-auto p-4 md:p-8 hidden page-section">
+        <div class="flex items-center gap-3 mb-6">
+            <button onclick="showPage('homePage')" class="bg-white w-10 h-10 rounded-full shadow flex items-center justify-center text-blue-600">
+                <i class="fas fa-arrow-left"></i>
+            </button>
+            <h3 class="text-2xl font-bold text-gray-800">Daily Ads</h3>
+        </div>
+        <div id="adsContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </div>
+
+    <div id="withdrawPage" class="container mx-auto p-4 md:p-8 hidden page-section">
+        <div class="max-w-md mx-auto bg-white rounded-2xl shadow-xl overflow-hidden border border-gray-100">
+            <div class="bg-blue-600 p-6 text-white text-center">
+                <h3 class="text-2xl font-bold uppercase tracking-wide">Withdraw Funds</h3>
+                <p class="text-sm opacity-80 font-bold">Balance: $ <span class="current-balance-text">0.00</span></p>
+            </div>
+            
+            <div class="p-6">
+                <label class="block text-gray-600 text-xs font-bold mb-3 uppercase tracking-wider">Select Payment Method</label>
+                <div class="grid grid-cols-2 gap-3 mb-6">
+                    <div onclick="selectMethod(this, 'Bkash')" class="method-card">
+                        <img src="https://www.logo.wine/a/logo/BKash/BKash-Logo.wine.svg" alt="Bkash">
+                        <span class="text-[10px] font-bold">Bkash</span>
+                    </div>
+                    <div onclick="selectMethod(this, 'Nagad')" class="method-card">
+                        <img src="https://download.logo.wine/logo/Nagad/Nagad-Logo.wine.png" alt="Nagad">
+                        <span class="text-[10px] font-bold">Nagad</span>
+                    </div>
+                    <div onclick="selectMethod(this, 'Rocket')" class="method-card">
+                        <img src="https://logowik.com/content/uploads/images/dutch-bangla-bank-rocket5031.jpg" alt="Rocket">
+                        <span class="text-[10px] font-bold">Rocket</span>
+                    </div>
+                    <div onclick="selectMethod(this, 'Binance Pay')" class="method-card">
+                        <i class="fab fa-bitcoin text-yellow-500 text-2xl block mb-1"></i>
+                        <span class="text-[10px] font-bold">Binance Pay</span>
+                    </div>
+                </div>
+
+                <div class="space-y-4">
+                    <input id="accountInput" type="text" placeholder="Account Number" class="w-full border p-3 rounded-xl bg-gray-50 outline-none focus:ring-2 ring-blue-500">
+                    <input type="number" placeholder="Amount ($)" class="w-full border p-3 rounded-xl bg-gray-50 outline-none focus:ring-2 ring-blue-500">
+                    <button class="w-full bg-blue-600 text-white font-bold py-3.5 rounded-xl shadow-lg">Submit Request</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="referPage" class="container mx-auto p-4 md:p-8 hidden page-section">
+        <div class="max-w-md mx-auto bg-white rounded-[30px] shadow-2xl border border-gray-100 overflow-hidden">
+            <div class="bg-gradient-to-br from-blue-600 to-indigo-700 p-8 text-white text-center">
+                <h3 class="text-2xl font-bold">Refer & Earn</h3>
+                <p class="text-sm opacity-80 mt-1">Invite friends and get 10% bonus!</p>
+            </div>
+            <div class="p-6 space-y-6 text-center">
+                <div class="bg-gray-50 p-4 rounded-2xl flex items-center justify-between border-2 border-dashed border-blue-200 overflow-hidden">
+                    <span id="refLink" class="text-xs font-semibold text-blue-700 truncate mr-2 px-2">https://rinovaa.com/join?id=584920</span>
+                    <button onclick="copyText('refLink')" class="bg-blue-600 text-white px-4 py-2 rounded-xl text-xs font-bold">Copy</button>
+                </div>
+                <div class="bg-blue-50 p-4 rounded-xl">
+                    <p class="text-gray-500 text-xs font-bold uppercase">Total Refer Earn</p>
+                    <p class="text-xl font-bold text-blue-600">$ <span id="referEarnDisplay">0.00</span></p>
+                </div>
+                <button onclick="showPage('homePage')" class="w-full text-gray-400 text-sm font-bold">Back to Home</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="fixed bottom-0 left-0 right-0 bg-white border-t flex justify-around p-3 text-gray-500 shadow-2xl z-50">
+        <button onclick="showPage('homePage')" id="nav-home" class="flex flex-col items-center active-nav"><i class="fas fa-home"></i><span class="text-[10px] mt-1 font-bold">Home</span></button>
+        <button onclick="showPage('allAdsPage')" id="nav-ads" class="flex flex-col items-center"><i class="fas fa-video"></i><span class="text-[10px] mt-1 font-bold">Ads</span></button>
+        <button onclick="showPage('withdrawPage')" id="nav-wallet" class="flex flex-col items-center"><i class="fas fa-wallet"></i><span class="text-[10px] mt-1 font-bold">Wallet</span></button>
+        <button onclick="showPage('referPage')" id="nav-refer" class="flex flex-col items-center"><i class="fas fa-users"></i><span class="text-[10px] mt-1 font-bold">Refer</span></button>
+    </div>
+
+    <script>
+        // --- ইউজারের ডাটাবেজ (এটি আপনি চাইলে সার্ভার থেকে লোড করতে পারবেন) ---
+        let user = {
+            name: "RIYAD AHMED",
+            id: "584920",
+            balance: 24.50,
+            adsWatchedToday: 0,
+            totalReferrals: 12,
+            referEarn: 5.40,
+            adLimit: 20,
+            adReward: 0.05
+        };
+
+        // --- অ্যাপ শুরু হওয়ার সময় ডাটা সেট করা ---
+        function initApp() {
+            document.getElementById('userNameNav').innerText = user.name;
+            document.getElementById('userIdDisplay').innerText = user.id;
+            document.getElementById('refLink').innerText = "https://rinovaa.com/join?id=" + user.id;
+            updateUI();
+        }
+
+        function updateUI() {
+            // ব্যালেন্স আপডেট
+            document.getElementById('mainBalanceDisplay').innerText = user.balance.toFixed(2);
+            document.querySelectorAll('.current-balance-text').forEach(el => el.innerText = user.balance.toFixed(2));
+            
+            // অ্যাড এবং রেফার আপডেট
+            document.getElementById('totalAdsCount').innerText = user.adsWatchedToday;
+            document.getElementById('referCountDisplay').innerText = user.totalReferrals;
+            document.getElementById('referEarnDisplay').innerText = user.referEarn.toFixed(2);
+        }
+
+        function loadAds() {
+            const container = document.getElementById('adsContainer');
+            container.innerHTML = '';
+            for(let i=1; i<=user.adLimit; i++) {
+                const watched = i <= user.adsWatchedToday;
+                container.innerHTML += `
+                    <div class="bg-white p-4 rounded-xl shadow border border-gray-100 flex justify-between items-center ${watched ? 'opacity-50' : ''}">
+                        <div><h4 class="font-bold">Ad #${i}</h4><p class="text-green-600 text-xs">$${user.adReward}</p></div>
+                        <button onclick="watchAd(this)" ${watched ? 'disabled' : ''} class="bg-blue-600 text-white px-4 py-2 rounded-lg text-xs font-bold">${watched ? 'Watched' : 'Watch'}</button>
+                    </div>`;
+            }
+        }
+
+        function watchAd(btn) {
+            btn.innerText = "Wait...";
+            btn.disabled = true;
+            setTimeout(() => {
+                user.adsWatchedToday++;
+                user.balance += user.adReward;
+                updateUI();
+                alert("You earned $" + user.adReward);
+                loadAds();
+            }, 2000);
+        }
+
+        function showPage(pageId) {
+            document.querySelectorAll('.page-section').forEach(sec => sec.classList.add('hidden'));
+            document.getElementById(pageId).classList.remove('hidden');
+            document.querySelectorAll('nav button, div.fixed button').forEach(b => b.classList.remove('active-nav'));
+            const mapping = {'homePage':'nav-home','allAdsPage':'nav-ads','withdrawPage':'nav-wallet','referPage':'nav-refer'};
+            if(mapping[pageId]) document.getElementById(mapping[pageId]).classList.add('active-nav');
+            if(pageId === 'allAdsPage') loadAds();
+            window.scrollTo(0,0);
+        }
+
+        function selectMethod(el, name) {
+            document.querySelectorAll('.method-card').forEach(c => c.classList.remove('selected'));
+            el.classList.add('selected');
+            const input = document.getElementById('accountInput');
+            input.placeholder = (name === 'Binance Pay') ? "Enter Binance Pay ID" : name + " Account Number";
+        }
+
+        function copyText(id) {
+            navigator.clipboard.writeText(document.getElementById(id).innerText);
+            alert("Copied!");
+        }
+
+        // অ্যাপ চালু করুন
+        initApp();
+    </script>
+</body>
+</html>
